@@ -531,11 +531,11 @@
   }
 
   .mobile-sticky-dock {
-    background: rgba(18,55,46,.96);
+    background: #12372e;
     border-top: 1px solid rgba(255,255,255,.15);
     box-shadow: 0 -7px 22px rgba(19,50,39,.15);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .dock-btn {
@@ -910,7 +910,7 @@
   }
 }
 @media screen {
-  .memorial-banner {padding:13px 20px;background:#e8f2e4;color:#214d37;text-align:center;font-size:clamp(15px,2vw,19px);font-weight:900;line-height:1.7;border-bottom:1px solid #c8dcc7}
+  .memorial-banner {padding:calc(13px + env(safe-area-inset-top, 0px)) 20px 13px;background:#e8f2e4;color:#214d37;text-align:center;font-size:clamp(15px,2vw,19px);font-weight:900;line-height:1.7;border-bottom:1px solid #c8dcc7;text-shadow:none;filter:none}
   .top-banner {min-height: 310px; padding: 28px 56px 38px; justify-content: space-between; overflow:hidden; background: radial-gradient(circle at 8% 100%,#387b5e 0,transparent 35%),linear-gradient(120deg,#123c30,#205c48 70%,#34745a)}
   .header-main {position:relative; z-index:2; flex:1; text-align:right}
   .brand-row {display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:25px}

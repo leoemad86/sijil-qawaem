@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>سِجل | القوائم الامتحانية</title>
   <meta name="theme-color" content="#205c48">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -2370,12 +2370,8 @@
       }
     }
 
-    async function printGeneratedSheets() {
+    function printGeneratedSheets() {
       generateAllSheets();
-      const logoImages = document.querySelectorAll('#preview-container .single-emblem-slot img');
-      await Promise.all(Array.from(logoImages, image =>
-        image.decode ? image.decode().catch(() => {}) : Promise.resolve()
-      ));
       const nativePrintBridge = window.AndroidPrintBridge;
       if (nativePrintBridge && typeof nativePrintBridge.printSheets === 'function') {
         nativePrintBridge.printSheets();
