@@ -865,7 +865,7 @@
   }
 }
 
-/* قواعد الطباعة الأصلية محفوظة كما هي؛ لا توجد أي قواعد تمس صفحات A4. */
+/* تصغير صفحة A4 قليلاً لتبقى كاملة داخل هوامش الطباعة. */
 @media print {
   html, body {
     background: #fff !important;
@@ -881,11 +881,13 @@
     display: block !important;
   }
   .a4-scale-wrapper {
-    width: 210mm !important;
-    height: 297mm !important;
-    margin: 0 !important;
+    width: 184.8mm !important;
+    height: 261.36mm !important;
+    margin: 0 auto !important;
     box-shadow: none !important;
-    overflow: visible !important;
+    overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
   .a4-scale-wrapper:not(.print-last-page) {
     page-break-after: always !important;
@@ -896,17 +898,18 @@
     break-after: auto !important;
   }
   .a4-page {
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
     transform: none !important;
+    zoom: .88 !important;
     width: 210mm !important;
     height: 297mm !important;
     margin: 0 !important;
   }
   @page {
     size: A4 portrait;
-    margin: 0;
+    margin: 8mm;
   }
 }
 @media screen {
