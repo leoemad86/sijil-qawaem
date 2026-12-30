@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>سِجل | القوائم الامتحانية</title>
+  <!-- مكتبة قراءة ملفات Word (.docx) -->
+  <script src="mammoth.min.js"></script>
+  <!-- مكتبة قراءة ملفات Excel (.xlsx / .xls) -->
+  <script src="xlsx.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-dark: #0b2952;
+      --navy-mid: #133c73;
+      --navy-light: #1e5296;
+      --gold-main: #f5bc41;
+      --gold-light: #fbe192;
+      --card-bg: #ffffff;
+      --card-tint: #f4f8fe;
+      --pill-blue: #cbe0f8;
+      --border-soft: #c7daf0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Cairo', sans-serif;
+      background: #dce6f2;
+      color: #0f294a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ================= غلاف التطبيق الرئيسي ================= */
+    .app-shell {
+      max-width: 980px;
+      margin: 18px auto;
+      background: #f6faff;
+      border-radius: 22px;
+      box-shadow: 0 18px 45px rgba(11, 41, 82, 0.22);
+      overflow: hidden;
+      border: 2px solid #b8cde6;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ================= المنطقة الرئيسية ================= */
+    .app-main {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top right, #ffffff 0%, #eef5fc 100%);
+      position: relative;
+    }
+
+    .top-banner {
+      background: linear-gradient(135deg, #0b2a54 0%, #164682 60%, #0e3466 100%);
+      padding: 16px 26px 22px 26px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid #f5bc41;
+      border-bottom-left-radius: 42px;
+      box-shadow: 0 6px 18px rgba(11, 42, 84, 0.18);
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .win-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .banner-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 auto;
+    }
+
+    .banner-icon {
+      width: 50px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .banner-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+    }
+
+    .banner-title span {
+      color: #f8c646;
+    }
+
+    .banner-swoosh {
+      display: block;
+      width: 210px;
+      height: 10px;
+      margin: 2px auto 0 auto;
+    }
+
+    .workspace-body {
+      padding: 18px 24px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      direction: rtl;
+    }
+
+    /* ================= البطاقات ================= */
+    .ui-card {
+      background: #ffffff;
+      border: 1.5px solid #cde0f5;
+      border-radius: 18px;
+      padding: 18px 20px 16px 20px;
+      box-shadow: 0 5px 16px rgba(19, 60, 115, 0.06);
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .ui-card-inner {
+      border: 1.2px solid #e1ecf8;
+      background: #f9fcff;
+      border-radius: 14px;
+      padding: 16px 16px 14px 16px;
+    }
+
+    .card-tab-badge {
+      position: absolute;
+      top: -15px;
+      right: 22px;
+      background: linear-gradient(180deg, #d7e8fc 0%, #bed9f8 100%);
+      border: 1.5px solid #9ec2ec;
+      color: #0c2d57;
+      padding: 4px 18px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 8px rgba(12, 45, 87, 0.08);
+      max-width: calc(100% - 32px);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 22px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .field-label {
+      min-width: 112px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f2e59;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .field-label svg {
+      width: 20px;
+      height: 20px;
+      color: #133c73;
+      flex-shrink: 0;
+    }
+
+    .ui-input,
+    .ui-select {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border: 1.5px solid #8eb4de;
+      border-radius: 10px;
+      background: #ffffff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f294a;
+      transition: all 0.2s;
+    }
+
+    .ui-input:focus,
+    .ui-select:focus {
+      outline: none;
+      border-color: #164682;
+      box-shadow: 0 0 0 3px rgba(22, 70, 130, 0.14);
+    }
+
+    /* ================= شريط التحكم بالشعار والخلفية ================= */
+    .logo-control-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1.3px dashed #8eb4de;
+      border-radius: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .logo-control-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f2e59;
+    }
+
+    .logo-thumb-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.3px solid #b5d0f0;
+      background: #f1f7fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+
+    .logo-thumb-box img,
+    .logo-thumb-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-thumb-box.bg-thumb img {
+      object-fit: cover;
+      border-radius: 7px;
+    }
+
+    .logo-control-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-logo-upload {
+      background: linear-gradient(180deg, #2b74c7 0%, #17529c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-logo-clear {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-logo-default {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .extra-meta-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #c4d8ef;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+
+    .mini-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .mini-field label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1b467a;
+    }
+
+    .mini-field input,
+    .mini-field select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1.3px solid #9dbce0;
+      border-radius: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      background: #fff;
+      color: #0f294a;
+    }
+
+    .teachers-drawer-toggle {
+      margin-top: 12px;
+      width: 100%;
+      justify-content: space-between;
+      background: #e8f1fc;
+      border: 1px solid #b5d0f0;
+      color: #0f2e59;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .teachers-drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1.2px solid #c3d8f2;
+      border-radius: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 9px;
+    }
+
+    .teachers-drawer.open {
+      display: grid;
+    }
+
+    /* ================= إضافة أسماء التلاميذ ================= */
+    .students-split-box {
+      display: grid;
+      grid-template-columns: 1.2fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .import-dropzone {
+      border: 2px dashed #699bd4;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .import-dropzone:hover {
+      background: #f0f7ff;
+      border-color: #1b569c;
+    }
+
+    .import-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f2e59;
+    }
+
+    .btn-choose-file {
+      background: linear-gradient(180deg, #2b74c7 0%, #17529c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 22px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(23, 82, 156, 0.28);
+    }
+
+    .or-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      position: relative;
+    }
+
+    .or-divider::before {
+      content: '';
+      position: absolute;
+      top: 5%;
+      bottom: 5%;
+      width: 1.5px;
+      background: #b9d0eb;
+      z-index: 1;
+    }
+
+    .or-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #9ab9de;
+      color: #133c73;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .manual-entry-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .btn-manual-entry {
+      background: linear-gradient(180deg, #2d79cf 0%, #16549e 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 20px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      box-shadow: 0 6px 14px rgba(22, 84, 158, 0.25);
+      transition: transform 0.15s;
+    }
+
+    .btn-manual-entry:hover {
+      transform: translateY(-1px);
+    }
+
+    .manual-textarea-box {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .manual-textarea-box.open {
+      display: flex;
+    }
+
+    .manual-textarea-box textarea {
+      width: 100%;
+      border: 1.5px solid #8eb4de;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .names-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #b7dfc2;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    /* ================= زر معاينة / إخفاء القوائم ================= */
+    .cta-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-toggle-preview {
+      background: linear-gradient(180deg, #0b2a54 0%, #164682 100%);
+      color: #ffffff;
+      border: 2px solid #f5bc41;
+      border-radius: 50px;
+      padding: 13px 38px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 18.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 7px 20px rgba(11, 42, 84, 0.28);
+      transition: all 0.2s;
+    }
+
+    .btn-toggle-preview:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(11, 42, 84, 0.36);
+    }
+
+    .btn-toggle-preview.is-open {
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 7px 20px rgba(185, 28, 28, 0.28);
+    }
+
+    /* ================= شريط حقوق البرمجة ================= */
+    .dev-credit-bar {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px dashed #c4d8ef;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .dev-credit-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 50px;
+      background: linear-gradient(180deg, #ffffff 0%, #e8f1fc 100%);
+      border: 1.3px solid #9ec2ec;
+      color: #0b2952;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(11, 41, 82, 0.08);
+      transition: all 0.2s;
+    }
+
+    .dev-credit-link:hover {
+      background: #1877f2;
+      color: #ffffff;
+      border-color: #1877f2;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(24, 119, 242, 0.3);
+    }
+
+    .dev-credit-link:hover .fb-badge {
+      background: #ffffff;
+      color: #1877f2;
+    }
+
+    .fb-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1877f2;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    /* ================= حاوية صفحات A4 ================= */
+    #preview-container {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 6px 8px 85px 8px;
+      direction: rtl;
+      width: 100%;
+    }
+
+    #preview-container.shown {
+      display: flex;
+    }
+
+    .a4-scale-wrapper {
+      width: 210mm;
+      height: 297mm;
+      position: relative;
+      margin: 0 auto;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .a4-scale-wrapper.hidden-by-filter {
+      display: none !important;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 5mm 6.5mm;
+      position: absolute;
+      top: 0;
+      right: 0;
+      transform-origin: top right;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .page-frame {
+      width: 100%;
+      height: 100%;
+      border: 1.8px solid #444;
+      padding: 3mm 4mm 2.5mm 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: #fff;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* صورة الخلفية المخصصة للقوائم */
+    .custom-sheet-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-deco-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 30mm;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .bg-deco-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 90mm;
+      height: 28mm;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    .sheet-header {
+      display: grid;
+      grid-template-columns: 1.15fr 1.4fr 1.05fr;
+      align-items: start;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 1.4mm;
+      flex-shrink: 0;
+    }
+
+    .school-badge-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 20.5mm;
+      padding: 2px 8px;
+    }
+
+    .school-cloud-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .school-title-text {
+      position: relative;
+      z-index: 2;
+      font-weight: 800;
+      font-size: 12px;
+      color: #1f2937;
+      text-align: center;
+      line-height: 1.3;
+      padding: 2px 10px;
+    }
+
+    .center-emblem-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 20.5mm;
+    }
+
+    .single-emblem-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 16mm;
+    }
+
+    .single-emblem-slot svg,
+    .single-emblem-slot img {
+      width: 16mm;
+      height: 16mm;
+      object-fit: contain;
+      display: block;
+    }
+
+    .exam-pill {
+      background: linear-gradient(180deg, #e5eed9 0%, #d4e2c4 100%);
+      border: 1.4px solid #4c5e4b;
+      border-radius: 22px;
+      padding: 2px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #111;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .meta-boxes {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-box {
+      border: 1.2px solid #444;
+      background: rgba(255, 255, 255, 0.93);
+      padding: 1.5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 6mm;
+      line-height: 1.15;
+    }
+
+    .meta-box .val {
+      font-weight: 800;
+      color: #000;
+      flex: 1;
+      text-align: center;
+    }
+
+    .meta-box.grade-meta-box {
+      font-size: 10.5px;
+      padding: 1px 6px;
+    }
+
+    .meta-box.grade-meta-box .val {
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+      padding-bottom: 1.5mm;
+    }
+
+    table.exam-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10.5px;
+      line-height: 1;
+    }
+
+    table.exam-table th,
+    table.exam-table td {
+      border: 1.15px solid #222;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0 3px;
+      overflow: hidden;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    table.exam-table tbody tr:last-child td {
+      border-bottom: 1.35px solid #222 !important;
+    }
+
+    table.exam-table th {
+      font-weight: 800;
+      color: #111;
+      line-height: 1.1;
+    }
+
+    table.exam-table td.student-name {
+      text-align: right;
+      padding-right: 7px;
+      font-weight: 700;
+      font-size: 10.8px;
+      line-height: 1;
+      text-overflow: ellipsis;
+    }
+
+    table.exam-table td.student-name.en-name {
+      text-align: left;
+      padding-left: 7px;
+      padding-right: 4px;
+      direction: ltr;
+    }
+
+    table.exam-table td.seq-col {
+      font-weight: 700;
+      font-size: 10.5px;
+      line-height: 1;
+    }
+
+    .v-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: inline-block;
+      padding: 1px 0;
+      line-height: 1.05;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .th-arabic { background-color: #eef0f6; }
+    .th-math-blue { background-color: #d9e6ee; }
+    .th-math-beige { background-color: #e6e3dc; }
+    .th-math-green { background-color: #d7e3cb; }
+    .th-science { background-color: #d9e6cc; }
+    .th-social { background-color: #e3ecf5; }
+    .th-islamic { background-color: #f3f2ee; }
+    .th-pe-seq { background-color: #e5efe0; }
+    .th-pe-head { background-color: #f8faf7; }
+    .th-en4-oral { background-color: #e2eff7; }
+    .th-en4-writ { background-color: #f3eadc; }
+    .th-plain { background-color: #f9fafb; }
+
+    .split-tables-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      height: 100%;
+    }
+
+    .sheet-footer {
+      margin-top: auto;
+      padding-top: 1.2mm;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.3mm;
+      flex-shrink: 0;
+    }
+
+    .sheet-footer-minimal {
+      margin-top: auto;
+      padding-top: 1mm;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 4.5mm;
+      flex-shrink: 0;
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10.5px;
+    }
+
+    table.summary-table th {
+      border: 1.2px solid #222;
+      background-color: #dce8f0;
+      padding: 1.5px 2px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    table.summary-table td {
+      border: 1.2px solid #222;
+      background-color: rgba(255, 255, 255, 0.93);
+      height: 5.2mm;
+      text-align: center;
+      font-weight: 800;
+      font-size: 11px;
+      line-height: 1.05;
+    }
+
+    .footer-bottom-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .principal-pill {
+      background: linear-gradient(180deg, #eef2e8 0%, #e1e8d8 100%);
+      border: 1.2px solid #444;
+      border-radius: 20px;
+      padding: 1.5px 24px;
+      min-width: 75mm;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .page-num-tag {
+      position: absolute;
+      left: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #444;
+    }
+
+    .mobile-sticky-dock {
+      display: none;
+    }
+
+    /* ================= التجاوب مع الهاتف ================= */
+    @media (max-width: 920px) {
+      .app-shell {
+        margin: 8px;
+        border-radius: 18px;
+      }
+
+      .window-controls {
+        display: none;
+      }
+
+      .top-banner {
+        padding: 12px 16px 16px 16px;
+        border-bottom-left-radius: 28px;
+      }
+
+      .banner-icon {
+        width: 38px;
+        height: 44px;
+      }
+
+      .banner-title {
+        font-size: 22px;
+      }
+
+      .banner-swoosh {
+        width: 150px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        margin: 0 0 76px 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+      }
+
+      .workspace-body {
+        padding: 14px 12px 18px 12px;
+        gap: 14px;
+      }
+
+      .ui-card {
+        padding: 16px 11px 12px 11px;
+        border-radius: 15px;
+      }
+
+      .ui-card-inner {
+        padding: 12px 10px;
+        border-radius: 12px;
+      }
+
+      .card-tab-badge {
+        right: 12px;
+        top: -13px;
+        font-size: 14px;
+        padding: 3px 14px;
+      }
+
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .field-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .field-label {
+        min-width: 0;
+        font-size: 14px;
+      }
+
+      .ui-input,
+      .ui-select,
+      .mini-field input,
+      .mini-field select,
+      .manual-textarea-box textarea {
+        font-size: 16px;
+      }
+
+      .ui-input,
+      .ui-select {
+        height: 44px;
+      }
+
+      .logo-control-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .logo-control-actions {
+        width: 100%;
+      }
+
+      .btn-logo-upload,
+      .btn-logo-clear,
+      .btn-logo-default {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 8px;
+        font-size: 12.5px;
+      }
+
+      .extra-meta-bar {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .students-split-box {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .or-divider {
+        height: 28px;
+        width: 100%;
+      }
+
+      .or-divider::before {
+        top: 50%;
+        bottom: auto;
+        left: 10%;
+        right: 10%;
+        width: auto;
+        height: 1.5px;
+      }
+
+      .btn-choose-file,
+      .btn-manual-entry {
+        width: 100%;
+        padding: 12px 16px;
+        font-size: 15.5px;
+      }
+
+      .btn-toggle-preview {
+        width: 100%;
+        font-size: 17.5px;
+        padding: 13px 18px;
+      }
+
+      .mobile-sticky-dock {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(11, 41, 82, 0.96);
+        backdrop-filter: blur(8px);
+        padding: 8px 12px;
+        gap: 8px;
+        z-index: 999;
+        border-top: 2px solid #f5bc41;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .dock-btn {
+        flex: 1;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 8px;
+        font-family: 'Cairo', sans-serif;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .dock-btn-gen {
+        background: linear-gradient(180deg, #fae094 0%, #f1b63b 100%);
+        color: #0b2952;
+      }
+
+      .dock-btn-print {
+        background: #2e7d32;
+        color: #ffffff;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .extra-meta-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ================= إعدادات الطباعة A4 الأصلية ================= */
+    @media print {
+      html, body {
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .app-shell,
+      .mobile-sticky-dock {
+        display: none !important;
+      }
+      #preview-container {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .a4-scale-wrapper {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .a4-scale-wrapper:not(.print-last-page) {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .a4-scale-wrapper.print-last-page {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .a4-page {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        transform: none !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+
+  <!-- تعريفات التدرجات والمسارات الخاصة بشعار وزارة التربية العراقية -->
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <defs>
+      <linearGradient id="iqGoldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f9df6b"/>
+        <stop offset="30%" stop-color="#e2a829"/>
+        <stop offset="55%" stop-color="#fff099"/>
+        <stop offset="80%" stop-color="#c98c14"/>
+        <stop offset="100%" stop-color="#f3cf55"/>
+      </linearGradient>
+      <radialGradient id="iqGreenCenter" cx="50%" cy="45%" r="55%">
+        <stop offset="0%" stop-color="#80ed28"/>
+        <stop offset="65%" stop-color="#38b000"/>
+        <stop offset="100%" stop-color="#1e7d00"/>
+      </radialGradient>
+      <linearGradient id="iqRibbonGold" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#e5b130"/>
+        <stop offset="50%" stop-color="#fff19c"/>
+        <stop offset="100%" stop-color="#e5b130"/>
+      </linearGradient>
+      <path id="iqTopArcOuter" d="M 38,68 A 72,72 0 0,1 162,68" />
+      <path id="iqTopArcInner" d="M 46,74 A 62,62 0 0,1 154,74" />
+      <path id="iqBotArcInner" d="M 45,134 A 64,64 0 0,0 155,134" />
+      <path id="iqBotArcOuter" d="M 36,143 A 75,75 0 0,0 164,143" />
+    </defs>
+  </svg>
+
+  <!-- ================= واجهة التطبيق الرئيسية ================= -->
+  <div class="app-shell">
+    <main class="app-main">
+      <div class="memorial-banner">صدقة جارية عن روح المرحوم عبدالرزاق محمد سويد</div>
+      <!-- الترويسة العلوية -->
+      <header class="top-banner">
+        <div class="header-main">
+          <div class="brand-row"><span class="brand-name">سِجلّ</span><span class="brand-sep"></span><span class="brand-caption">مساحة المعلم</span></div>
+          <div class="hero-eyebrow"><span class="status-dot"></span> كل قوائمك في مكان واحد</div>
+          <h1 class="banner-title">القوائم الامتحانية،<br><span>بكل بساطة.</span></h1>
+          <p class="hero-desc">أنشئ قوائم منظّمة لموادك، أضف أسماء التلاميذ، ثم عاينها واطبعها في دقائق.</p>
+          <div class="hero-pills"><span>مصمّم للمدارس العراقية</span><span>✓ جاهز للطباعة A4</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="paper-back"></div><div class="paper-front"><div class="paper-top"><span>كشف الدرجات</span></div><div class="paper-line long"></div><div class="paper-line"></div><div class="paper-table"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="paper-check">✓</div></div><div class="art-note">قوائم مرتّبة <b>وجاهزة</b></div></div>
+      </header>
+
+      <!-- جسم التطبيق -->
+      <div class="workspace-body">
+        <div class="workspace-heading"><div><span class="section-kicker">لنبدأ العمل</span><h2>جهّز قائمتك</h2><p>أدخل بيانات المدرسة واختر المواد لإعداد القوائم.</p></div><span class="step-badge">خطوات بسيطة</span></div>
+        <div class="template-note">✓ قوائم الصفوف الأول إلى السادس جاهزة وخانات الأسماء فارغة. يتغير عدد الصفوف والصفحات تلقائياً حسب الأسماء المدخلة.</div>
+
+        <!-- البطاقة الأولى: بيانات القائمة -->
+        <section class="ui-card">
+          <div class="card-tab-badge">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+            <span>بيانات القائمة</span>
+          </div>
+
+          <div class="ui-card-inner">
+            <div class="form-grid-2">
+              <!-- اسم المدرسة -->
+              <div class="field-row">
+                <label class="field-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                  </svg>
+                  <span>اسم المدرسة :</span>
+                </label>
+                <input type="text" class="ui-input" id="schoolName" value="مدرسة القبس الابتدائية للبنات" placeholder="اكتب اسم المدرسة" oninput="handleSchoolNameChange()">
+              </div>
+
+              <!-- المرحلة -->
+              <div class="field-row">
+                <label class="field-label">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+                  </svg>
+                  <span>المرحلة :</span>
+                </label>
+                <select class="ui-select" id="gradeStage" onchange="handleGradeChange()">
+                  <option value="الأول الابتدائي" selected>الأول الابتدائي</option>
+                  <option value="الثاني الابتدائي">الثاني الابتدائي</option>
+                  <option value="الثالث الابتدائي">الثالث الابتدائي</option>
+                  <option value="الرابع الابتدائي">الرابع الابتدائي</option>
+                  <option value="الخامس الابتدائي">الخامس الابتدائي</option>
+                  <option value="السادس الابتدائي">السادس الابتدائي</option>
+                </select>
+              </div>
+
+              <!-- المادة -->
+              <div class="field-row">
+                <label class="field-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                  </svg>
+                  <span>المادة :</span>
+                </label>
+                <select class="ui-select" id="subjectFilterSelect" onchange="syncSubjectFilter(this.value)"></select>
+              </div>
+
+              <!-- الشعبة -->
+              <div class="field-row">
+                <label class="field-label">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                  </svg>
+                  <span>الشعبة :</span>
+                </label>
+                <select class="ui-select" id="sectionName" onchange="refreshSheets()">
+                  <option value="" selected>بدون شعبة</option>
+                  <option value="أ">أ</option>
+                  <option value="ب">ب</option>
+                  <option value="ج">ج</option>
+                  <option value="د">د</option>
+                  <option value="هـ">هـ</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- التحكم بالشعار الواحد -->
+            <div class="logo-control-bar">
+              <div class="logo-control-info">
+                <div class="logo-thumb-box" id="schoolLogoPreviewBox"></div>
+                <div>
+                  <div>شعار الترويسة (شعار واحد):</div>
+                  <div id="schoolLogoStatusText" style="font-size:12px; color:#137333; font-weight:700;">الشعار الافتراضي مُفعّل (وزارة التربية)</div>
+                </div>
+              </div>
+              <div class="logo-control-actions">
+                <input type="file" id="schoolLogoInput" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+                <button type="button" class="btn-logo-upload" onclick="document.getElementById('schoolLogoInput').click()">
+                  <span>🖼️ تغيير الشعار</span>
+                </button>
+                <button type="button" class="btn-logo-clear" id="clearLogoBtn" onclick="clearSchoolLogo()">
+                  <span>🗑️ حذف الشعار (ترك فارغ)</span>
+                </button>
+                <button type="button" class="btn-logo-default" id="restoreLogoBtn" style="display:none;" onclick="restoreDefaultLogo()">
+                  <span>🔄 استعادة الافتراضي</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- التحكم بخلفية القوائم -->
+            <div class="logo-control-bar">
+              <div class="logo-control-info">
+                <div class="logo-thumb-box bg-thumb" id="sheetBgPreviewBox"></div>
+                <div>
+                  <div>خلفية القوائم الامتحانية:</div>
+                  <div id="sheetBgStatusText" style="font-size:12px; color:#137333; font-weight:700;">الخلفية الافتراضية مُفعّلة</div>
+                </div>
+              </div>
+              <div class="logo-control-actions">
+                <input type="file" id="sheetBgInput" accept="image/*" style="display:none" onchange="handleBgUpload(event)">
+                <button type="button" class="btn-logo-upload" onclick="document.getElementById('sheetBgInput').click()">
+                  <span>🌄 اختيار خلفية من الهاتف</span>
+                </button>
+                <button type="button" class="btn-logo-default" id="restoreBgBtn" style="display:none;" onclick="restoreDefaultBg()">
+                  <span>🔄 استعادة الافتراضية</span>
+                </button>
+              </div>
+              <div id="bgOpacityControl" style="display:none; width:100%; padding-top:8px; border-top:1px dashed #d5e3f5; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:800; color:#1b467a;">
+                <span>وضوح / شفافية الخلفية:</span>
+                <input type="range" id="bgOpacityRange" min="15" max="100" value="100" style="flex:1; accent-color:#164682;" oninput="handleBgOpacityChange(this.value)">
+                <span id="bgOpacityVal" style="min-width:40px; text-align:left;">١٠٠٪</span>
+              </div>
+            </div>
+
+            <!-- بيانات المدير والدور والعام الدراسي -->
+            <div class="extra-meta-bar">
+              <div class="mini-field">
+                <label>اسم المدقق:</label>
+                <input type="text" id="principalName" placeholder="اكتب اسم المدقق" oninput="refreshSheets()">
+              </div>
+              <div class="mini-field">
+                <label>الدور / نوع الامتحان:</label>
+                <select id="examType" onchange="examTypeWasChanged = true; refreshSheets()">
+                  <option value="امتحان نصف السنة">امتحان نصف السنة</option>
+                  <option value="امتحان نهاية السنة" selected>امتحان نهاية السنة</option>
+                  <option value="امتحان الدور الأول">امتحان الدور الأول</option>
+                  <option value="امتحان الدور الثاني">امتحان الدور الثاني</option>
+                </select>
+              </div>
+              <div class="mini-field">
+                <label>العام الدراسي:</label>
+                <input type="text" id="academicYear" value="٢٠٢٥ - ٢٠٢٦" oninput="refreshSheets()">
+              </div>
+              <div class="mini-field">
+                <label>التاريخ:</label>
+                <input type="text" id="examDate" value="    /     / ٢٠٢٦" oninput="refreshSheets()">
+              </div>
+            </div>
+
+            <!-- درج أسماء معلمي المواد -->
+            <div>
+              <button type="button" class="teachers-drawer-toggle" onclick="toggleTeachersDrawer()">
+                <span>👨‍🏫 إدخال أسماء معلمي المواد (اختياري)</span>
+                <span id="teachersArrow">▼</span>
+              </button>
+              <div class="teachers-drawer" id="teachersDrawer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- البطاقة الثانية: إضافة أسماء التلاميذ -->
+        <section class="ui-card">
+          <div class="card-tab-badge">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>إضافة أسماء التلاميذ</span>
+          </div>
+
+          <div class="ui-card-inner">
+            <div class="students-split-box">
+              <div class="import-dropzone">
+                <svg width="42" height="46" viewBox="0 0 48 54" fill="none">
+                  <path d="M8 4h22l12 12v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#e8f5e9" stroke="#1b7a3d" stroke-width="2.5"/>
+                  <path d="M30 4v12h12" fill="#c8e6c9" stroke="#1b7a3d" stroke-width="2.5"/>
+                  <rect x="8" y="24" width="32" height="16" rx="3" fill="#1b7a3d"/>
+                  <text x="24" y="35" fill="#fff" font-size="9.5" font-weight="900" text-anchor="middle" font-family="Cairo, sans-serif">DOCX / XLSX</text>
+                </svg>
+                <div class="import-title">استيراد الأسماء من ملف وورد أو إكسل</div>
+                <input type="file" id="studentsFileInput" accept=".docx,.xlsx,.xls,.csv,.txt" style="display:none" onchange="handleFileUpload(event)">
+                <button type="button" class="btn-choose-file" onclick="document.getElementById('studentsFileInput').click()">
+                  <span>اختيار ملف</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="or-divider">
+                <div class="or-circle">أو</div>
+              </div>
+
+              <div class="manual-entry-col">
+                <button type="button" class="btn-manual-entry" onclick="toggleManualBox()">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
+                  </svg>
+                  <span>إدخال الأسماء يدوياً</span>
+                </button>
+                <div class="names-counter-pill" id="namesCountBadge">عدد التلاميذ المدخلين: ٠</div>
+              </div>
+            </div>
+
+            <div class="manual-textarea-box" id="manualTextareaBox">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <label style="font-size:13px; font-weight:800; color:#133c73;">اكتب أو الصق الأسماء (كل اسم في سطر) وستُنسخ فوراً لجميع القوائم:</label>
+                <button type="button" onclick="clearAllNames()" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; border-radius:6px; padding:4px 10px; font-family:'Cairo',sans-serif; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0;">مسح</button>
+              </div>
+              <textarea id="studentsInput" rows="5" oninput="updateNamesCounter(); refreshSheets();" placeholder="اكتب اسم كل تلميذة في سطر مستقل"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- زر معاينة القوائم / إخفاء القوائم -->
+        <div class="cta-section">
+          <button type="button" class="btn-toggle-preview" id="togglePreviewBtn" onclick="togglePreviewVisibility()">
+            <span id="togglePreviewIcon">👁️</span>
+            <span id="togglePreviewLabel">معاينة القوائم</span>
+          </button>
+          <button type="button" class="desktop-print" onclick="printGeneratedSheets()">طباعة / حفظ PDF <span>↗</span></button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= حاوية صفحات A4 الجاهزة للطباعة ================= -->
+  <div id="preview-container"></div>
+
+  <!-- ================= شريط التحكم السريع العائم للهاتف ================= -->
+  <div class="mobile-sticky-dock">
+    <button type="button" class="dock-btn dock-btn-gen" id="dockToggleBtn" onclick="togglePreviewVisibility()">
+      <span id="dockToggleText">👁️ معاينة القوائم</span>
+    </button>
+    <button type="button" class="dock-btn dock-btn-print" onclick="printGeneratedSheets()">
+      <span>🖨️ طباعة / PDF</span>
+    </button>
+  </div>
+
+  <script>
+    const DEFAULT_SCHOOL_NAME = 'مدرسة القبس الابتدائية للبنات';
+    let currentFilter = 'ALL';
+    let logoMode = 'DEFAULT';
+    let customLogoDataUrl = '';
+    let bgMode = 'DEFAULT';
+    let customBgDataUrl = '';
+    let bgOpacity = 100;
+    let isPreviewVisible = false;
+    const teacherValuesCache = {};
+    let examTypeWasChanged = false;
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function toEasternArabic(str) {
+      if (str === null || str === undefined) return '';
+      const map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+      return String(str).replace(/[0-9]/g, d => map[+d]);
+    }
+
+    function getDefaultBgThumbSVG() {
+      return `
+      <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="40" height="40" rx="5" fill="#ffffff" stroke="#8aa8cc" stroke-width="1.5"/>
+        <path d="M2,10 Q16,22 30,11 T42,13" fill="none" stroke="#cbbba8" stroke-width="1.8"/>
+        <path d="M2,42 Q15,24 38,42" fill="none" stroke="#cbbba8" stroke-width="1.8"/>
+      </svg>`;
+    }
+
+    function getDefaultMinistryEmblemSVG() {
+      return `
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="96" fill="#111111"/>
+        <circle cx="100" cy="100" r="92" fill="url(#iqGoldRing)" stroke="#111111" stroke-width="2"/>
+
+        <g fill="#1a1400" opacity="0.9">
+          <polygon points="24,78 33,76 26,82"/>
+          <rect x="23" y="80" width="9" height="1.8" transform="rotate(-12 27 80)"/>
+          <polygon points="21,90 31,90 23,94"/>
+          <rect x="21" y="96" width="10" height="1.8"/>
+          <polygon points="22,106 32,108 24,111"/>
+          <rect x="23" y="114" width="9" height="1.8" transform="rotate(12 27 114)"/>
+          <polygon points="176,78 167,76 174,82"/>
+          <rect x="168" y="80" width="9" height="1.8" transform="rotate(12 172 80)"/>
+          <polygon points="179,90 169,90 177,94"/>
+          <rect x="169" y="96" width="10" height="1.8"/>
+          <polygon points="178,106 168,108 176,111"/>
+          <rect x="168" y="114" width="9" height="1.8" transform="rotate(-12 172 114)"/>
+        </g>
+
+        <circle cx="100" cy="100" r="61" fill="url(#iqGreenCenter)" stroke="#111111" stroke-width="2.5"/>
+
+        <g stroke="#111111" stroke-width="1" stroke-linejoin="round">
+          <path d="M96.5,73 L103.5,73 L104.5,134 L95.5,134 Z" fill="#f3c63f"/>
+          <line x1="96" y1="81" x2="104" y2="81" stroke="#8a5a00" stroke-width="1.2"/>
+          <line x1="96" y1="89" x2="104" y2="89" stroke="#8a5a00" stroke-width="1.2"/>
+          <line x1="96" y1="97" x2="104" y2="97" stroke="#8a5a00" stroke-width="1.2"/>
+          <line x1="96" y1="105" x2="104" y2="105" stroke="#8a5a00" stroke-width="1.2"/>
+          <line x1="96" y1="113" x2="104" y2="113" stroke="#8a5a00" stroke-width="1.2"/>
+          <line x1="96" y1="121" x2="104" y2="121" stroke="#8a5a00" stroke-width="1.2"/>
+
+          <path d="M100,74 C88,52 68,52 56,66 C70,60 85,62 98,75 Z" fill="#f9dc5c"/>
+          <path d="M100,74 C112,52 132,52 144,66 C130,60 115,62 102,75 Z" fill="#f9dc5c"/>
+          <path d="M100,73 C84,46 62,58 53,78 C66,67 82,65 98,75 Z" fill="#e6b022"/>
+          <path d="M100,73 C116,46 138,58 147,78 C134,67 118,65 102,75 Z" fill="#e6b022"/>
+          <path d="M100,72 C90,46 76,44 66,54 C78,51 90,56 99,73 Z" fill="#ffe678"/>
+          <path d="M100,72 C110,46 124,44 134,54 C122,51 110,56 101,73 Z" fill="#ffe678"/>
+          <path d="M100,72 C96,46 104,46 100,72 Z" fill="#ffe678"/>
+          <path d="M98,76 C80,68 65,78 58,92 C71,82 84,78 98,78 Z" fill="#d99f18"/>
+          <path d="M102,76 C120,68 135,78 142,92 C129,82 116,78 102,78 Z" fill="#d99f18"/>
+        </g>
+
+        <g stroke="#111111" stroke-width="1.2" stroke-linejoin="round">
+          <path d="M100,134 C86,120 68,125 60,141 C73,134 86,134 98,142 Z" fill="#f8d858"/>
+          <path d="M100,134 C114,120 132,125 140,141 C127,134 114,134 102,142 Z" fill="#f8d858"/>
+          <path d="M100,137 C88,128 74,133 67,147 C79,140 89,140 99,146 Z" fill="#e2a825"/>
+          <path d="M100,137 C112,128 126,133 133,147 C121,140 111,140 101,146 Z" fill="#e2a825"/>
+          <polygon points="92,135 108,135 105,151 95,151" fill="#1a1a1a"/>
+          <line x1="96" y1="137" x2="97" y2="149" stroke="#f8d858" stroke-width="1.1"/>
+          <line x1="100" y1="137" x2="100" y2="149" stroke="#f8d858" stroke-width="1.1"/>
+          <line x1="104" y1="137" x2="103" y2="149" stroke="#f8d858" stroke-width="1.1"/>
+        </g>
+
+        <g stroke="#111111" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M123,93 L123,115 L127,113 L127,91 Z" fill="#7ce826"/>
+          <path d="M122,86 C125,84 128,86 124,88 L128,89" fill="none" stroke="#111111" stroke-width="1.6"/>
+          <path d="M118,113 C112,113 106,112 103,108 C100,104 104,99 109,101 C113,103 112,110 105,114 C97,118 87,122 77,124 L75,120 C86,118 95,115 101,112" fill="#7ce826"/>
+          <circle cx="105" cy="94" r="1.8" fill="#ffe66d"/>
+          <circle cx="110" cy="94" r="1.8" fill="#ffe66d"/>
+          <path d="M77,94 L77,116 L81,115 L81,92 Z" fill="#7ce826"/>
+        </g>
+
+        <path d="M 33,66 A 78,78 0 0,1 167,66 L 154,79 A 60,60 0 0,0 46,79 Z" fill="url(#iqRibbonGold)" stroke="#111111" stroke-width="1.8"/>
+        <text font-family="Cairo, sans-serif" font-weight="900" font-size="13.5" fill="#111111">
+          <textPath href="#iqTopArcOuter" startOffset="50%" text-anchor="middle">جمهورية العراق</textPath>
+        </text>
+        <text font-family="Arial, sans-serif" font-weight="900" font-size="7.8" fill="#111111" letter-spacing="0.4">
+          <textPath href="#iqTopArcInner" startOffset="50%" text-anchor="middle">REPUBLIC OF IRAQ</textPath>
+        </text>
+
+        <path d="M 45,127 A 61,61 0 0,0 155,127 L 168,140 A 79,79 0 0,1 32,140 Z" fill="url(#iqRibbonGold)" stroke="#111111" stroke-width="1.8"/>
+        <text font-family="Cairo, sans-serif" font-weight="900" font-size="13.5" fill="#111111">
+          <textPath href="#iqBotArcInner" startOffset="50%" text-anchor="middle">وزارة التربية</textPath>
+        </text>
+        <text font-family="Arial, sans-serif" font-weight="900" font-size="7.3" fill="#111111" letter-spacing="0.3">
+          <textPath href="#iqBotArcOuter" startOffset="50%" text-anchor="middle">MINISTRY OF EDUCATION</textPath>
+        </text>
+      </svg>`;
+    }
+
+    function loadSavedSchoolBranding() {
+      try {
+        const savedName = localStorage.getItem('custom_school_name_v2');
+        if (savedName !== null && savedName.trim() !== '') {
+          document.getElementById('schoolName').value = savedName;
+        } else {
+          document.getElementById('schoolName').value = DEFAULT_SCHOOL_NAME;
+        }
+
+        const savedMode = localStorage.getItem('exam_logo_mode_v1');
+        const savedCustom = localStorage.getItem('custom_school_logo_v2');
+
+        if (savedMode === 'NONE') {
+          logoMode = 'NONE';
+        } else if (savedMode === 'CUSTOM' && savedCustom) {
+          logoMode = 'CUSTOM';
+          customLogoDataUrl = savedCustom;
+        } else {
+          logoMode = 'DEFAULT';
+        }
+
+        const savedBgMode = localStorage.getItem('exam_bg_mode_v1');
+        const savedCustomBg = localStorage.getItem('custom_sheet_bg_v1');
+        const savedBgOpacity = localStorage.getItem('custom_sheet_bg_opacity_v1');
+
+        if (savedBgOpacity) {
+          bgOpacity = parseInt(savedBgOpacity, 10) || 100;
+          document.getElementById('bgOpacityRange').value = bgOpacity;
+        }
+
+        if (savedBgMode === 'CUSTOM' && savedCustomBg) {
+          bgMode = 'CUSTOM';
+          customBgDataUrl = savedCustomBg;
+        } else {
+          bgMode = 'DEFAULT';
+        }
+      } catch (e) {
+        logoMode = 'DEFAULT';
+        bgMode = 'DEFAULT';
+      }
+      updateLogoPreviewUI();
+      updateBgPreviewUI();
+    }
+
+    function handleSchoolNameChange() {
+      try {
+        localStorage.setItem('custom_school_name_v2', document.getElementById('schoolName').value);
+      } catch (e) {}
+      refreshSheets();
+    }
+
+    function updateLogoPreviewUI() {
+      const box = document.getElementById('schoolLogoPreviewBox');
+      const statusText = document.getElementById('schoolLogoStatusText');
+      const clearBtn = document.getElementById('clearLogoBtn');
+      const restoreBtn = document.getElementById('restoreLogoBtn');
+
+      if (logoMode === 'CUSTOM' && customLogoDataUrl) {
+        box.innerHTML = `<img src="${customLogoDataUrl}" alt="الشعار المخصص">`;
+        statusText.textContent = 'تم تعيين شعار مخصص وسيظهر في أعلى القوائم';
+        statusText.style.color = '#137333';
+        clearBtn.style.display = 'inline-flex';
+        restoreBtn.style.display = 'inline-flex';
+      } else if (logoMode === 'NONE') {
+        box.innerHTML = `<span style="font-size:10.5px; color:#64748b; font-weight:800;">بدون</span>`;
+        statusText.textContent = 'تم حذف الشعار (ستظهر القوائم فارغة بدون شعار)';
+        statusText.style.color = '#b91c1c';
+        clearBtn.style.display = 'none';
+        restoreBtn.style.display = 'inline-flex';
+      } else {
+        box.innerHTML = getDefaultMinistryEmblemSVG();
+        statusText.textContent = 'الشعار الافتراضي مُفعّل (وزارة التربية)';
+        statusText.style.color = '#137333';
+        clearBtn.style.display = 'inline-flex';
+        restoreBtn.style.display = 'none';
+      }
+    }
+
+    function updateBgPreviewUI() {
+      const box = document.getElementById('sheetBgPreviewBox');
+      const statusText = document.getElementById('sheetBgStatusText');
+      const restoreBtn = document.getElementById('restoreBgBtn');
+      const opacityCtrl = document.getElementById('bgOpacityControl');
+      const opacityVal = document.getElementById('bgOpacityVal');
+
+      if (bgMode === 'CUSTOM' && customBgDataUrl) {
+        box.innerHTML = `<img src="${customBgDataUrl}" alt="خلفية القوائم">`;
+        statusText.textContent = 'تم تعيين صورة خلفية مخصصة لجميع القوائم';
+        statusText.style.color = '#137333';
+        restoreBtn.style.display = 'inline-flex';
+        opacityCtrl.style.display = 'flex';
+        opacityVal.textContent = toEasternArabic(bgOpacity) + '٪';
+      } else {
+        box.innerHTML = getDefaultBgThumbSVG();
+        statusText.textContent = 'الخلفية الافتراضية مُفعّلة';
+        statusText.style.color = '#137333';
+        restoreBtn.style.display = 'none';
+        opacityCtrl.style.display = 'none';
+      }
+    }
+
+    function handleBgUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 1350;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          customBgDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          bgMode = 'CUSTOM';
+
+          try {
+            localStorage.setItem('exam_bg_mode_v1', 'CUSTOM');
+            localStorage.setItem('custom_sheet_bg_v1', customBgDataUrl);
+          } catch (err) {}
+
+          updateBgPreviewUI();
+          refreshSheets();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleBgOpacityChange(val) {
+      bgOpacity = parseInt(val, 10) || 100;
+      document.getElementById('bgOpacityVal').textContent = toEasternArabic(bgOpacity) + '٪';
+      try {
+        localStorage.setItem('custom_sheet_bg_opacity_v1', String(bgOpacity));
+      } catch (e) {}
+
+      document.querySelectorAll('.custom-sheet-bg-img').forEach(img => {
+        img.style.opacity = (bgOpacity / 100).toString();
+      });
+    }
+
+    function restoreDefaultBg() {
+      bgMode = 'DEFAULT';
+      customBgDataUrl = '';
+      document.getElementById('sheetBgInput').value = '';
+      try {
+        localStorage.setItem('exam_bg_mode_v1', 'DEFAULT');
+        localStorage.removeItem('custom_sheet_bg_v1');
+      } catch (e) {}
+      updateBgPreviewUI();
+      refreshSheets();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          customLogoDataUrl = canvas.toDataURL('image/png');
+          logoMode = 'CUSTOM';
+
+          try {
+            localStorage.setItem('exam_logo_mode_v1', 'CUSTOM');
+            localStorage.setItem('custom_school_logo_v2', customLogoDataUrl);
+          } catch (err) {}
+
+          updateLogoPreviewUI();
+          refreshSheets();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSchoolLogo() {
+      logoMode = 'NONE';
+      customLogoDataUrl = '';
+      document.getElementById('schoolLogoInput').value = '';
+      try {
+        localStorage.setItem('exam_logo_mode_v1', 'NONE');
+        localStorage.removeItem('custom_school_logo_v2');
+      } catch (e) {}
+      updateLogoPreviewUI();
+      refreshSheets();
+    }
+
+    function restoreDefaultLogo() {
+      logoMode = 'DEFAULT';
+      customLogoDataUrl = '';
+      document.getElementById('schoolLogoInput').value = '';
+      try {
+        localStorage.setItem('exam_logo_mode_v1', 'DEFAULT');
+        localStorage.removeItem('custom_school_logo_v2');
+      } catch (e) {}
+      updateLogoPreviewUI();
+      refreshSheets();
+    }
+
+    function getGradeSubjectConfig(gradeStage) {
+      const gradeMap = {
+        'الأول الابتدائي': 1, 'الثاني الابتدائي': 2, 'الثالث الابتدائي': 3,
+        'الرابع الابتدائي': 4, 'الخامس الابتدائي': 5, 'السادس الابتدائي': 6
+      };
+      const grade = gradeMap[gradeStage] || 1;
+      const capacity = [0, 16, 24, 24, 23, 18, 17][grade];
+      const item = (key, templateType, title) => ({ key, templateType, title, capacity });
+      const subjects = [
+        item('islamic', grade <= 4 ? 'islamic_lower' : grade === 5 ? 'islamic_upper5' : 'islamic_upper6', 'التربية الإسلامية'),
+        item('arabic', grade <= 3 ? 'arabic_primary' : grade === 4 ? 'arabic_grade4' : 'arabic_upper', 'اللغة العربية'),
+        item('english', grade <= 3 ? 'english_primary' : grade === 4 ? 'english_grade4' : 'english_upper', 'اللغة الإنكليزية'),
+        item('math', 'score_notes', 'الرياضيات'),
+        item('science', 'score_notes', 'العلوم'),
+        item('art', grade <= 4 ? 'art_lower' : 'art_upper', 'التربية الفنية')
+      ];
+      if (grade === 4) {
+        subjects.push(item('pe', 'pe_grade4', 'التربية الرياضية'));
+        subjects.push(item('social', 'score_notes', 'الاجتماعيات'));
+      } else if (grade >= 5) {
+        subjects.push(item('social', 'score_notes', 'الاجتماعيات'));
+        subjects.push(item('pe', 'pe_upper', 'التربية الرياضية'));
+      } else {
+        subjects.push(item('pe', 'pe_primary', 'التربية الرياضية'));
+      }
+      return subjects;
+    }
+
+    function handleGradeChange() {
+      const gradeStage = document.getElementById('gradeStage').value;
+      const examTypeSelect = document.getElementById('examType');
+      if (gradeStage === 'السادس الابتدائي' && !examTypeWasChanged) examTypeSelect.value = 'امتحان نصف السنة';
+      const subjects = getGradeSubjectConfig(gradeStage);
+      const countAr = toEasternArabic(subjects.length);
+
+      document.querySelectorAll('#teachersDrawer input').forEach(inp => {
+        teacherValuesCache[inp.id] = inp.value;
+      });
+
+      if (currentFilter !== 'ALL' && !subjects.some(s => s.key === currentFilter)) {
+        currentFilter = 'ALL';
+      }
+
+      const subjSelect = document.getElementById('subjectFilterSelect');
+      subjSelect.innerHTML = `<option value="ALL">جميع المواد (القوائم الـ ${countAr} دفعة واحدة)</option>` +
+        subjects.map(s => `<option value="${s.key}">${s.title}</option>`).join('');
+      subjSelect.value = currentFilter;
+
+      const drawer = document.getElementById('teachersDrawer');
+      drawer.innerHTML = subjects.map(s => `
+        <div class="mini-field">
+          <label>معلم ${s.title}:</label>
+          <input type="text" id="t_${s.key}" value="${escapeHTML(teacherValuesCache['t_' + s.key] || '')}" placeholder="اسم المعلم" oninput="teacherValuesCache[this.id]=this.value; refreshSheets();">
+        </div>
+      `).join('');
+
+      refreshSheets();
+    }
+
+    function scaleA4PagesForScreen() {
+      const container = document.getElementById('preview-container');
+      if (!container || !container.classList.contains('shown')) return;
+
+      const wrappers = document.querySelectorAll('.a4-scale-wrapper:not(.hidden-by-filter)');
+      if (!wrappers.length) return;
+
+      const samplePage = wrappers[0].querySelector('.a4-page');
+      const baseWidth = samplePage ? samplePage.offsetWidth : 794;
+      const baseHeight = samplePage ? samplePage.offsetHeight : 1123;
+
+      const availableWidth = Math.max(260, window.innerWidth - 16);
+      const scale = Math.min(1, availableWidth / baseWidth);
+
+      wrappers.forEach(wrapper => {
+        const page = wrapper.querySelector('.a4-page');
+        if (!page) return;
+        if (scale < 1) {
+          wrapper.style.width = Math.floor(baseWidth * scale) + 'px';
+          wrapper.style.height = Math.floor(baseHeight * scale) + 'px';
+          page.style.transform = `scale(${scale})`;
+        } else {
+          wrapper.style.width = '210mm';
+          wrapper.style.height = '297mm';
+          page.style.transform = 'none';
+        }
+      });
+    }
+
+    window.addEventListener('resize', scaleA4PagesForScreen);
+    window.addEventListener('beforeprint', () => {
+      document.querySelectorAll('.a4-scale-wrapper').forEach(w => {
+        w.style.width = '';
+        w.style.height = '';
+        const p = w.querySelector('.a4-page');
+        if (p) p.style.transform = '';
+      });
+    });
+    window.addEventListener('afterprint', scaleA4PagesForScreen);
+
+    function toggleTeachersDrawer(forceOpen) {
+      const drawer = document.getElementById('teachersDrawer');
+      const arrow = document.getElementById('teachersArrow');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', shouldOpen);
+      arrow.textContent = shouldOpen ? '▲' : '▼';
+    }
+
+    function toggleManualBox(forceOpen) {
+      const box = document.getElementById('manualTextareaBox');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !box.classList.contains('open');
+      box.classList.toggle('open', shouldOpen);
+      if (shouldOpen) {
+        document.getElementById('studentsInput').focus();
+      }
+    }
+
+    function updateNamesCounter() {
+      const rawText = document.getElementById('studentsInput').value;
+      const count = rawText
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0).length;
+      document.getElementById('namesCountBadge').textContent =
+        `عدد التلاميذ المدخلين: ${toEasternArabic(count)}`;
+    }
+
+    function clearAllNames() {
+      document.getElementById('studentsInput').value = '';
+      document.getElementById('studentsFileInput').value = '';
+      updateNamesCounter();
+      refreshSheets();
+    }
+
+    function syncSubjectFilter(filterVal) {
+      currentFilter = filterVal;
+      document.getElementById('subjectFilterSelect').value = filterVal;
+
+      document.querySelectorAll('.a4-scale-wrapper').forEach(wrapper => {
+        if (filterVal === 'ALL' || wrapper.dataset.subject === filterVal) {
+          wrapper.classList.remove('hidden-by-filter');
+        } else {
+          wrapper.classList.add('hidden-by-filter');
+        }
+      });
+
+      updatePrintLastPageMarker();
+      scaleA4PagesForScreen();
+    }
+
+    function refreshSheets() {
+      generateAllSheets();
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const fileName = file.name.toLowerCase();
+      const ignoreWords = [
+        'ت', 'الاسم', 'الاسم الثلاثي', 'الاسم الرباعي', 'اسم الطالب',
+        'اسم التلميذ', 'أسم التلميذ', 'القائمة', 'الصف', 'المادة',
+        'ملاحظات', 'الملاحظات', 'الدرجة', 'المجموع', 'الشعبة',
+        'the name', 'names', 'nu', 'n', 'name'
+      ];
+
+      const cleanExtractedList = (rawList) => {
+        const cleaned = [];
+        rawList.forEach(item => {
+          const line = String(item || '')
+            .replace(/^[\s\d٠-٩\-\.\)\(\/\\]+/, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (
+            line.length >= 4 &&
+            !ignoreWords.includes(line.toLowerCase()) &&
+            !ignoreWords.includes(line) &&
+            !/^[\d٠-٩\s\-\/\.]+$/.test(line)
+          ) {
+            cleaned.push(line);
+          }
+        });
+        return cleaned;
+      };
+
+      if (fileName.endsWith('.docx')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          mammoth.convertToHtml({ arrayBuffer: e.target.result })
+            .then(function(result) {
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(result.value, 'text/html');
+              let rawNames = [];
+
+              const tables = doc.querySelectorAll('table');
+              if (tables.length > 0) {
+                tables.forEach(table => {
+                  table.querySelectorAll('tr').forEach(row => {
+                    const cells = Array.from(row.querySelectorAll('td, th')).map(c => c.textContent.trim());
+                    let best = '';
+                    cells.forEach(txt => {
+                      const c = txt.replace(/^[\s\d٠-٩\-\.\)\(\/\\]+/, '').trim();
+                      if (c.length > best.length && !/^[\d٠-٩\s\-\/]+$/.test(c)) {
+                        best = c;
+                      }
+                    });
+                    if (best) rawNames.push(best);
+                  });
+                });
+              }
+
+              if (rawNames.length === 0) {
+                rawNames = doc.body.textContent.split(/\r?\n/);
+              }
+
+              const finalNames = cleanExtractedList(rawNames);
+              document.getElementById('studentsInput').value = finalNames.join('\n');
+              toggleManualBox(true);
+              updateNamesCounter();
+              refreshSheets();
+            })
+            .catch(err => alert('حدث خطأ أثناء قراءة ملف الوورد: ' + err.message));
+        };
+        reader.readAsArrayBuffer(file);
+      } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls') || fileName.endsWith('.csv')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const workbook = XLSX.read(e.target.result, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+            let rawNames = [];
+            rows.forEach(row => {
+              if (!Array.isArray(row)) return;
+              let best = '';
+              row.forEach(cell => {
+                const c = String(cell || '').replace(/^[\s\d٠-٩\-\.\)\(\/\\]+/, '').trim();
+                if (c.length > best.length && !/^[\d٠-٩\s\-\/]+$/.test(c)) {
+                  best = c;
+                }
+              });
+              if (best) rawNames.push(best);
+            });
+            const finalNames = cleanExtractedList(rawNames);
+            document.getElementById('studentsInput').value = finalNames.join('\n');
+            toggleManualBox(true);
+            updateNamesCounter();
+            refreshSheets();
+          } catch (err) {
+            alert('حدث خطأ أثناء قراءة ملف الإكسل: ' + err.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const finalNames = cleanExtractedList(e.target.result.split(/\r?\n/));
+          document.getElementById('studentsInput').value = finalNames.join('\n');
+          toggleManualBox(true);
+          updateNamesCounter();
+          refreshSheets();
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+    }
+
+    function getSchoolBadgeSVG() {
+      return `
+      <svg class="school-cloud-svg" viewBox="0 0 260 95" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="mintStripes" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="6" height="12" fill="#d3ece4"/>
+            <rect x="6" width="6" height="12" fill="#e5f4ef"/>
+          </pattern>
+        </defs>
+        <path d="M25,18 Q45,5 75,14 Q105,4 130,14 Q155,4 185,14 Q215,5 235,18 Q252,32 242,48 Q252,65 235,78 Q210,90 180,82 Q150,92 130,82 Q110,92 80,82 Q50,90 25,78 Q8,65 18,48 Q8,32 25,18 Z" fill="url(#mintStripes)" stroke="#b8dcd0" stroke-width="1.5"/>
+        <rect x="22" y="26" width="216" height="44" rx="14" fill="#f7f5eb" opacity="0.93"/>
+      </svg>`;
+    }
+
+    function renderSingleCenterEmblemHTML() {
+      if (logoMode === 'NONE') {
+        return `<div class="single-emblem-slot"></div>`;
+      }
+      if (logoMode === 'CUSTOM' && customLogoDataUrl) {
+        return `<div class="single-emblem-slot"><img src="${customLogoDataUrl}" alt="الشعار المخصص"></div>`;
+      }
+      return `<div class="single-emblem-slot">${getDefaultMinistryEmblemSVG()}</div>`;
+    }
+
+    function buildHeaderHTML(subjectTitle, meta) {
+      const gradeAndSection = [meta.gradeStage, meta.sectionName ? `(${meta.sectionName})` : ''].filter(Boolean).join(' ');
+      const examHeadings = {
+        'امتحان نصف السنة': 'القائمة الانفرادية لامتحان نصف السنة',
+        'امتحان نهاية السنة': 'القائمة الانفرادية للامتحانات النهائية',
+        'امتحان الدور الأول': 'القائمة الانفرادية لامتحانات الدور الأول',
+        'امتحان الدور الثاني': 'القائمة الانفرادية لامتحانات الدور الثاني'
+      };
+      const examHeading = examHeadings[meta.examType] || meta.examType;
+      const school = meta.schoolName || '....................';
+      return `
+        <div class="pdf-sheet-header">
+          <svg class="pdf-header-wave" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 55 C180 5 310 140 500 82 S820 18 1000 72 S1110 92 1200 55 L1200 210 L0 210 Z" fill="#f7faf8" stroke="#b8c9c0" stroke-width="3"/>
+            <path d="M0 95 C190 38 340 180 540 112 S850 55 1040 112 S1135 128 1200 90" fill="none" stroke="#e1e8e3" stroke-width="3"/>
+          </svg>
+          <div class="pdf-header-left">
+            <div class="pdf-header-field"><span>الصف:</span><strong>${gradeAndSection}</strong></div>
+            <div class="pdf-header-field"><span>المادة:</span><strong>${escapeHTML(subjectTitle)}</strong></div>
+            <div class="pdf-header-field"><span>التاريخ:</span><strong class="pdf-date-value" dir="ltr">${toEasternArabic(meta.examDate)}</strong></div>
+          </div>
+          <div class="pdf-header-center">
+            <div class="pdf-basmala">بسم الله الرحمن الرحيم</div>
+            <div class="pdf-exam-title">${examHeading}</div>
+            <div class="pdf-academic-year">للعام الدراسي ${toEasternArabic(meta.academicYear)}</div>
+          </div>
+          <div class="pdf-header-right">
+            <div class="pdf-school-badge"><span>إدارة</span><strong>${school}</strong></div>
+          </div>
+        </div>`;
+    }
+
+    function buildFooterHTML(templateType, teacherName, totalStudents, meta, pageIndex, totalPagesForSubject) {
+      const pageNumHTML = `<span class="pdf-page-number">صفحة ${toEasternArabic(pageIndex + 1)} من ${toEasternArabic(totalPagesForSubject)}</span>`;
+      const countVal = totalStudents > 0 ? toEasternArabic(totalStudents) : '';
+      const auditorName = meta.auditorName || '................................';
+      return `
+        <div class="pdf-sheet-footer">
+          <table class="pdf-summary-table" aria-label="ملخص نتائج المادة">
+            <thead><tr>
+              <th style="width:30%">معلم المادة</th><th style="width:14%">المشتركون</th><th style="width:14%">الناجحون</th>
+              <th style="width:14%">المكملون</th><th style="width:14%">الراسبون</th><th style="width:14%">النسبة المئوية</th>
+            </tr></thead>
+            <tbody><tr><td>${teacherName || ''}</td><td>${countVal}</td><td></td><td></td><td></td><td></td></tr></tbody>
+          </table>
+          <div class="pdf-footer-bottom">
+            ${pageNumHTML}
+            <div class="pdf-auditor-pill">اسم المدقق / <strong>${auditorName}</strong></div>
+          </div>
+        </div>`;
+    }
+
+    function buildTableHTML(templateType, pageStudents, startIndex, rowCount, pageCapacity) {
+      const f = (label, width, vertical = true) => ({ label, width, vertical });
+      const g = (label, items) => ({ label, items });
+      const plans = {
+        score_notes: [g(null, [f('ت', 5, false)]), g(null, [f('اسم التلميذ الثلاثي', 43, false)]), g('الدرجة الامتحانية', [f('رقماً', 12, false), f('كتابة', 24, false)]), g(null, [f('الملاحظات', 16, false)])],
+        islamic_lower: [g(null, [f('ت', 4, false)]), g(null, [f('اسم التلميذ الثلاثي', 24, false)]), g(null, [f('القرآن الكريم (٥)', 10)]), g(null, [f('الحديث الشريف (٢)', 9)]), g(null, [f('العقيدة والعبادات (١)', 13)]), g(null, [f('السير (١)', 8)]), g(null, [f('الآداب (١)', 8)]), g('مجموع الدرجة', [f('رقماً', 7, false), f('كتابة', 17, false)])],
+        islamic_upper5: [g(null, [f('ت', 4, false)]), g(null, [f('اسم التلميذ الثلاثي', 27, false)]), g(null, [f('الشفهي (٢٠)', 12)]), g(null, [f('التحريري (٨٠)', 12)]), g('مجموع الدرجة النهائية', [f('رقماً', 8, false), f('كتابة', 21, false)]), g(null, [f('الملاحظات', 16, false)])],
+        islamic_upper6: [g(null, [f('ت', 4, false)]), g(null, [f('اسم التلميذ الثلاثي', 27, false)]), g(null, [f('الشفهي (١٠)', 12)]), g(null, [f('التحريري (٩٠)', 12)]), g('مجموع الدرجة النهائية', [f('رقماً', 8, false), f('كتابة', 21, false)]), g(null, [f('الملاحظات', 16, false)])],
+        arabic_primary: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 24, false)]), g('القراءة', [f('قراءة المادة (٥)', 7), f('قراءة المحفوظات (٥)', 7)]), g('المحادثة', [f('المحادثة والمناقشة (٥)', 7), f('المحادثة واللفظ (٥)', 7)]), g('الإملاء', [f('إملاء على السبورة (٥)', 7), f('حسن الخط (٥)', 7)]), g(null, [f('مجموع الدرجة', 7)]), g('مجموع الدرجة النهائية', [f('رقماً', 7, false), f('كتابة', 16, false)])],
+        arabic_grade4: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 22, false)]), g('الشفهي', [f('القراءة', 6), f('المحفوظات', 6), f('المحادثة', 6), f('م الدرجة', 6)]), g('التحريري', [f('التعبير', 7), f('القواعد', 7), f('الخط', 6), f('الإملاء', 6), f('م الدرجة', 8)]), g('مجموع الدرجة مقسم على ٢', [f('رقماً', 6, false), f('كتابة', 10, false)])],
+        arabic_upper: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 20, false)]), g('الشفهي', [f('القراءة (١٠)', 5.5), f('المحفوظات (١٠)', 5.5), f('المحادثة (٥)', 5.5), f('أسئلة عامة (٥)', 5.5), f('م الدرجة', 5.5)]), g('التحريري', [f('التعبير', 5.5), f('القواعد', 5.5), f('الخط', 5.5), f('الإملاء', 5.5), f('م الدرجة', 5.5)]), g('مجموع الدرجة النهائية', [f('رقماً', 6, false), f('كتابة', 15, false)])],
+        english_primary: [g(null, [f('N', 4, false)]), g(null, [f('Names', 27, false)]), g('Ongoing assessment', [f('Listening 2', 7), f('Speaking 2', 7), f('Reading 2', 7), f('Writing 2', 7), f('Participation 2', 7)]), g('Final total', [f('N.', 7, false), f('Written', 16, false)]), g(null, [f('Notes', 11, false)])],
+        english_grade4: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم', 26, false)]), g('Oral test (10)', [f('Reading 5', 8), f('Speaking 5', 8), f('Total 10', 8)]), g(null, [f('Written test 10', 8)]), g('الدرجة النهائية', [f('رقماً', 8, false), f('كتابة', 17, false)]), g(null, [f('Notes', 13, false)])],
+        english_upper: [g(null, [f('N', 4, false)]), g(null, [f('Names', 24, false)]), g('Oral test (40)', [f('Listening 10', 7), f('Speaking 20', 7), f('Reading aloud 10', 7), f('Total 40', 8)]), g(null, [f('Written test 60', 8)]), g('Total marks (100)', [f('N.', 7, false), f('Written', 18, false)]), g(null, [f('Notes', 10, false)])],
+        art_lower: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 32, false)]), g(null, [f('الفنية (٧)', 9)]), g(null, [f('النشيد (٣)', 9)]), g('مجموع الدرجة النهائية', [f('رقماً', 8, false), f('كتابة', 22, false)]), g(null, [f('الملاحظات', 16, false)])],
+        art_upper: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 32, false)]), g(null, [f('الفنية (٧٠)', 9)]), g(null, [f('النشيد (٣٠)', 9)]), g('مجموع الدرجة النهائية', [f('رقماً', 8, false), f('كتابة', 22, false)]), g(null, [f('الملاحظات', 16, false)])],
+        pe_primary: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 22, false)]), g(null, [f('الحضور (٢)', 6)]), g(null, [f('القيافة الرياضية (٢)', 6)]), g(null, [f('النشاطات الرياضية (٢)', 6)]), g('الامتحان العملي', [f('لياقة بدنية / سباق ١', 7), f('لعبة صغيرة / سباق ١', 7), f('تمرين حركي ١', 7), f('تمرين حركي ٢', 7)]), g('مجموع الدرجة النهائية', [f('رقماً', 7, false), f('كتابة', 21, false)])],
+        pe_grade4: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 22, false)]), g(null, [f('الحضور (٢)', 6)]), g(null, [f('القيافة الرياضية (٢)', 6)]), g(null, [f('النشاطات الرياضية (٢)', 6)]), g('الامتحان العملي', [f('لياقة بدنية / سباق ١', 7), f('لعبة صغيرة / سباق ١', 7), f('تمرين حركي ١', 7), f('تمرين حركي ٢', 7)]), g('مجموع الدرجة النهائية', [f('رقماً', 7, false), f('كتابة', 21, false)])],
+        pe_upper: [g(null, [f('ت', 4, false)]), g(null, [f('الاسم الثلاثي', 20, false)]), g(null, [f('القيافة والزي الرياضي (٥)', 6)]), g(null, [f('المشاركة والحضور (٥)', 6)]), g(null, [f('النشاطات الرياضية والامتحان الشفهي (١٠)', 8)]), g('الامتحان العملي', [f('تمرين بدني ١ (١٠)', 7), f('تمرين بدني ٢ (١٠)', 7), f('مهارة ١ (١٠)', 7), f('مهارة ٢ (١٠)', 7), f('مهارة ٣ (١٠)', 7)]), g('مجموع الدرجة النهائية', [f('رقماً', 7, false), f('كتابة', 14, false)])]
+      };
+      const groups = plans[templateType] || plans.score_notes;
+      const firstCells = groups.map(group => {
+        const totalWidth = group.items.reduce((sum, item) => sum + item.width, 0);
+        if (group.label === null && group.items.length === 1) {
+          const item = group.items[0];
+          const label = escapeHTML(item.label);
+          const content = item.vertical ? `<span class="pdf-vlabel">${label}</span>` : label;
+          return `<th rowspan="2" style="width:${item.width}%">${content}</th>`;
+        }
+        return `<th colspan="${group.items.length}" style="width:${totalWidth}%">${escapeHTML(group.label || '')}</th>`;
+      }).join('');
+      const secondCells = groups.filter(group => !(group.label === null && group.items.length === 1)).flatMap(group => group.items).map(item => {
+        const label = escapeHTML(item.label);
+        const content = item.vertical ? `<span class="pdf-vlabel">${label}</span>` : label;
+        return `<th style="width:${item.width}%">${content}</th>`;
+      }).join('');
+      const columnCount = groups.reduce((sum, group) => sum + group.items.length, 0);
+      const count = Math.max(0, Math.min(100, Number(rowCount) || 0));
+      const rowHeight = 180 / Math.max(1, Number(pageCapacity) || 24);
+      let rows = '';
+      for (let i = 0; i < count; i++) {
+        const seq = toEasternArabic(startIndex + i + 1);
+        const name = escapeHTML(pageStudents[i] || '');
+        const latin = /^[A-Za-z\s.\-]+$/.test(pageStudents[i] || '');
+        rows += `<tr style="height:${rowHeight.toFixed(2)}mm"><td class="seq-col">${seq}</td><td class="student-name ${latin ? 'en-name' : ''}">${name}</td>${'<td></td>'.repeat(columnCount - 2)}</tr>`;
+      }
+      return `<table class="exam-table pdf-exam-table"><thead><tr>${firstCells}</tr><tr>${secondCells}</tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function generateAllSheets() {
+      const meta = {
+        schoolName: escapeHTML(document.getElementById('schoolName').value.trim()),
+        auditorName: escapeHTML(document.getElementById('principalName').value.trim()),
+        examType: document.getElementById('examType').value,
+        academicYear: escapeHTML(document.getElementById('academicYear').value.trim()),
+        gradeStage: document.getElementById('gradeStage').value,
+        sectionName: document.getElementById('sectionName').value,
+        examDate: escapeHTML(document.getElementById('examDate').value)
+      };
+      const students = document.getElementById('studentsInput').value
+        .split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+      const plannedCount = students.length;
+      updateNamesCounter();
+      const customBgLayerHTML = (bgMode === 'CUSTOM' && customBgDataUrl)
+        ? `<img src="${customBgDataUrl}" class="custom-sheet-bg-img" style="opacity:${bgOpacity / 100};" alt="">`
+        : '';
+      const stageSubjects = getGradeSubjectConfig(meta.gradeStage);
+      const container = document.getElementById('preview-container');
+      container.innerHTML = '';
+      stageSubjects.forEach(subj => {
+        const teacherName = document.getElementById('t_' + subj.key)?.value.trim() || teacherValuesCache['t_' + subj.key] || '';
+        const pageCount = Math.max(1, Math.ceil(plannedCount / subj.capacity));
+        for (let p = 0; p < pageCount; p++) {
+          const startIdx = p * subj.capacity;
+          const rowsInPage = Math.max(0, Math.min(subj.capacity, plannedCount - startIdx));
+          const pageStudents = students.slice(startIdx, startIdx + rowsInPage);
+          const wrapper = document.createElement('div');
+          wrapper.className = 'a4-scale-wrapper';
+          wrapper.dataset.subject = subj.key;
+          if (currentFilter !== 'ALL' && currentFilter !== subj.key) wrapper.classList.add('hidden-by-filter');
+          const pageDiv = document.createElement('div');
+          pageDiv.className = 'a4-page';
+          pageDiv.innerHTML = `
+            <div class="page-frame">
+              ${customBgLayerHTML}
+              ${buildHeaderHTML(subj.title, meta)}
+              <div class="table-wrap">${buildTableHTML(subj.templateType, pageStudents, startIdx, rowsInPage, subj.capacity)}</div>
+              ${buildFooterHTML(subj.templateType, escapeHTML(teacherName), students.length, meta, p, pageCount)}
+            </div>`;
+          wrapper.appendChild(pageDiv);
+          container.appendChild(wrapper);
+        }
+      });
+      updatePrintLastPageMarker();
+      if (isPreviewVisible) scaleA4PagesForScreen();
+    }
+
+    function updatePrintLastPageMarker() {
+      const pages = Array.from(document.querySelectorAll('.a4-scale-wrapper:not(.hidden-by-filter)'));
+      document.querySelectorAll('.a4-scale-wrapper.print-last-page').forEach(page => page.classList.remove('print-last-page'));
+      if (pages.length) pages[pages.length - 1].classList.add('print-last-page');
+    }
+
+    function updateTogglePreviewButtonUI() {
+      const btn = document.getElementById('togglePreviewBtn');
+      const icon = document.getElementById('togglePreviewIcon');
+      const label = document.getElementById('togglePreviewLabel');
+      const dockText = document.getElementById('dockToggleText');
+
+      if (isPreviewVisible) {
+        btn.classList.add('is-open');
+        icon.textContent = '🙈';
+        label.textContent = 'إخفاء القوائم';
+        if (dockText) dockText.textContent = '🙈 إخفاء القوائم';
+      } else {
+        btn.classList.remove('is-open');
+        icon.textContent = '👁️';
+        label.textContent = 'معاينة القوائم';
+        if (dockText) dockText.textContent = '👁️ معاينة القوائم';
+      }
+    }
+
+    function togglePreviewVisibility() {
+      generateAllSheets();
+      isPreviewVisible = !isPreviewVisible;
+      const container = document.getElementById('preview-container');
+
+      if (isPreviewVisible) {
+        container.classList.add('shown');
+        scaleA4PagesForScreen();
+        updateTogglePreviewButtonUI();
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        container.classList.remove('shown');
+        updateTogglePreviewButtonUI();
+      }
+    }
+
+    function printGeneratedSheets() {
+      generateAllSheets();
+      const nativePrintBridge = window.AndroidPrintBridge;
+      if (nativePrintBridge && typeof nativePrintBridge.printSheets === 'function') {
+        nativePrintBridge.printSheets();
+      } else {
+        window.print();
+      }
+    }
+
+    window.onload = function() {
+      loadSavedSchoolBranding();
+      document.getElementById('academicYear').value = '٢٠٢٥ - ٢٠٢٦';
+      document.getElementById('examDate').value = '    /     / ٢٠٢٦';
+      handleGradeChange();
+      updateNamesCounter();
+      updateTogglePreviewButtonUI();
+    };
+  </script>
+</body>
+</html>
