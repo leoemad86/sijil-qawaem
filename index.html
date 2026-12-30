@@ -1260,7 +1260,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="modern.css?v=logo-fix-1">
+  <link rel="stylesheet" href="modern.css?v=header-center-logo-1">
 </head>
 <body>
 
@@ -2201,12 +2201,12 @@
             <div class="pdf-header-field"><span>التاريخ:</span><strong class="pdf-date-value" dir="ltr">${toEasternArabic(meta.examDate)}</strong></div>
           </div>
           <div class="pdf-header-center">
+            ${renderSingleCenterEmblemHTML()}
             <div class="pdf-basmala">بسم الله الرحمن الرحيم</div>
             <div class="pdf-exam-title">${examHeading}</div>
             <div class="pdf-academic-year">للعام الدراسي ${toEasternArabic(meta.academicYear)}</div>
           </div>
           <div class="pdf-header-right">
-            ${renderSingleCenterEmblemHTML()}
             <div class="pdf-school-badge"><span>إدارة</span><strong>${school}</strong></div>
           </div>
         </div>`;
