@@ -2202,6 +2202,7 @@
             <div class="pdf-academic-year">للعام الدراسي ${toEasternArabic(meta.academicYear)}</div>
           </div>
           <div class="pdf-header-right">
+            ${renderSingleCenterEmblemHTML()}
             <div class="pdf-school-badge"><span>إدارة</span><strong>${school}</strong></div>
           </div>
         </div>`;
@@ -2365,8 +2366,12 @@
       }
     }
 
-    function printGeneratedSheets() {
+    async function printGeneratedSheets() {
       generateAllSheets();
+      const logoImages = document.querySelectorAll('#preview-container .single-emblem-slot img');
+      await Promise.all(Array.from(logoImages, image =>
+        image.decode ? image.decode().catch(() => {}) : Promise.resolve()
+      ));
       const nativePrintBridge = window.AndroidPrintBridge;
       if (nativePrintBridge && typeof nativePrintBridge.printSheets === 'function') {
         nativePrintBridge.printSheets();
