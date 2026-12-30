@@ -952,7 +952,7 @@
   grid-template-columns: 1.05fr 1.65fr 1.05fr;
   align-items: center;
   gap: 3mm;
-  min-height: 34mm;
+  min-height: 36mm;
   padding: 3mm 4mm;
   margin-bottom: 1.5mm;
   border: 1.5px solid #39443e;
@@ -963,20 +963,21 @@
   color: #17231d;
 }
 .pdf-header-wave {position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.pdf-header-logo-top {position:absolute;top:1mm;left:50%;z-index:3;transform:translateX(-50%);width:14mm;height:14mm;display:flex;align-items:center;justify-content:center}
+.pdf-header-logo-top .single-emblem-slot {width:14mm;height:14mm;flex:0 0 14mm}
+.pdf-header-logo-top .single-emblem-slot svg,.pdf-header-logo-top .single-emblem-slot img {width:14mm;height:14mm}
 .pdf-header-left,.pdf-header-center,.pdf-header-right {position:relative;z-index:1;min-width:0;direction:rtl}
 .pdf-header-left {display:grid;gap:1.2mm}
 .pdf-header-field {display:flex;justify-content:space-between;align-items:center;gap:2mm;min-height:6mm;padding:1mm 2mm;border:1px solid #526158;background:rgba(255,255,255,.9);font-size:9.2px;line-height:1.15}
 .pdf-header-field span {font-weight:700;white-space:nowrap}
 .pdf-header-field strong {font-weight:900;text-align:center}
 .pdf-header-field .pdf-date-value {white-space:pre}
-.pdf-header-center {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;text-align:center}
-.pdf-header-center .single-emblem-slot {flex:0 0 14mm;height:14mm}
-.pdf-header-center .single-emblem-slot svg,.pdf-header-center .single-emblem-slot img {width:14mm;height:14mm}
+.pdf-header-center {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.5mm;padding-top:14mm;text-align:center}
 .pdf-basmala {font-size:10.5px;font-weight:800;line-height:1.2}
 .pdf-exam-title {max-width:100%;padding:1.4mm 4mm;border:1.4px solid #526459;border-radius:999px;background:#e8f0e4;font-size:10px;font-weight:900;line-height:1.3}
 .pdf-academic-year {font-size:9px;font-weight:800;line-height:1.2}
-.pdf-header-right {display:flex;align-items:center;justify-content:center}
-.pdf-school-badge {width:100%;min-height:22mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;padding:2mm 3mm;border:1.4px solid #bfd7c9;border-radius:13mm;background:repeating-linear-gradient(90deg,#eaf5ef 0 2mm,#f8fbf9 2mm 4mm);text-align:center;font-size:9px;line-height:1.25}
+.pdf-header-right {display:flex;align-items:center;justify-content:flex-end;text-align:right}
+.pdf-school-badge {width:100%;min-height:22mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1mm;padding:2mm 3mm;border:1.4px solid #bfd7c9;border-radius:13mm;background:repeating-linear-gradient(90deg,#eaf5ef 0 2mm,#f8fbf9 2mm 4mm);text-align:right;font-size:9px;line-height:1.25}
 .pdf-school-badge span {font-weight:700}
 .pdf-school-badge strong {font-size:10.2px;font-weight:900}
 table.exam-table.pdf-exam-table {height:auto;font-size:8.7px;line-height:1.1}

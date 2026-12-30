@@ -1260,7 +1260,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="modern.css?v=header-center-logo-1">
+  <link rel="stylesheet" href="modern.css?v=header-center-logo-2">
 </head>
 <body>
 
@@ -2195,13 +2195,13 @@
             <path d="M0 55 C180 5 310 140 500 82 S820 18 1000 72 S1110 92 1200 55 L1200 210 L0 210 Z" fill="#f7faf8" stroke="#b8c9c0" stroke-width="3"/>
             <path d="M0 95 C190 38 340 180 540 112 S850 55 1040 112 S1135 128 1200 90" fill="none" stroke="#e1e8e3" stroke-width="3"/>
           </svg>
+          <div class="pdf-header-logo-top">${renderSingleCenterEmblemHTML()}</div>
           <div class="pdf-header-left">
             <div class="pdf-header-field"><span>الصف:</span><strong>${gradeAndSection}</strong></div>
             <div class="pdf-header-field"><span>المادة:</span><strong>${escapeHTML(subjectTitle)}</strong></div>
             <div class="pdf-header-field"><span>التاريخ:</span><strong class="pdf-date-value" dir="ltr">${toEasternArabic(meta.examDate)}</strong></div>
           </div>
           <div class="pdf-header-center">
-            ${renderSingleCenterEmblemHTML()}
             <div class="pdf-basmala">بسم الله الرحمن الرحيم</div>
             <div class="pdf-exam-title">${examHeading}</div>
             <div class="pdf-academic-year">للعام الدراسي ${toEasternArabic(meta.academicYear)}</div>
