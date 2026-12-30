@@ -13,6 +13,9 @@
   <script src="mammoth.min.js"></script>
   <!-- مكتبة قراءة ملفات Excel (.xlsx / .xls) -->
   <script src="xlsx.min.js"></script>
+  <!-- مكتبات تصدير PDF محلية: لا تعتمد على CDN عند التصدير -->
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1264,6 +1267,7 @@
     }
   </style>
   <link rel="stylesheet" href="modern.css?v=print-page-fix-3">
+  <link rel="stylesheet" href="pdf-export.css">
 </head>
 <body>
 
@@ -1528,7 +1532,7 @@
             <span id="togglePreviewIcon">👁️</span>
             <span id="togglePreviewLabel">معاينة القوائم</span>
           </button>
-          <button type="button" class="desktop-print" onclick="printGeneratedSheets()">طباعة / حفظ PDF <span>↗</span></button>
+          <button type="button" class="desktop-print" data-pdf-export-button onclick="exportGeneratedPDF(this)"><span class="pdf-button-label">تنزيل PDF</span> <span>↧</span></button>
         </div>
 
       </div>
@@ -1538,13 +1542,15 @@
   <!-- ================= حاوية صفحات A4 الجاهزة للطباعة ================= -->
   <div id="preview-container"></div>
 
+  <div id="pdfExportStatus" class="pdf-export-status" role="status" aria-live="polite" aria-atomic="true"></div>
+
   <!-- ================= شريط التحكم السريع العائم للهاتف ================= -->
   <div class="mobile-sticky-dock">
     <button type="button" class="dock-btn dock-btn-gen" id="dockToggleBtn" onclick="togglePreviewVisibility()">
       <span id="dockToggleText">👁️ معاينة القوائم</span>
     </button>
-    <button type="button" class="dock-btn dock-btn-print" onclick="printGeneratedSheets()">
-      <span>🖨️ طباعة / PDF</span>
+    <button type="button" class="dock-btn dock-btn-print" data-pdf-export-button onclick="exportGeneratedPDF(this)">
+      <span class="pdf-button-label">تنزيل PDF</span>
     </button>
   </div>
 
@@ -2373,16 +2379,6 @@
       }
     }
 
-    function printGeneratedSheets() {
-      generateAllSheets();
-      const nativePrintBridge = window.AndroidPrintBridge;
-      if (nativePrintBridge && typeof nativePrintBridge.printSheets === 'function') {
-        nativePrintBridge.printSheets();
-      } else {
-        window.print();
-      }
-    }
-
     window.onload = function() {
       loadSavedSchoolBranding();
       document.getElementById('academicYear').value = '٢٠٢٥ - ٢٠٢٦';
@@ -2392,5 +2388,6 @@
       updateTogglePreviewButtonUI();
     };
   </script>
+  <script src="pdf-export.js"></script>
 </body>
 </html>
